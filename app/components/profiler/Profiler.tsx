@@ -168,11 +168,11 @@ export function Profiler() {
   return (
     <div className="w-full">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
-        <div id="profiler-inputs" className="scroll-mt-20 lg:sticky lg:top-20 lg:self-start">
+        <div id="profiler-inputs" className="scroll-mt-20">
           <ProfileInputs state={state} onChange={update} detection={detection} />
         </div>
 
-        <section aria-labelledby="results-heading" className="min-w-0 scroll-mt-20" ref={resultsRef} id="results">
+        <section aria-labelledby="results-heading" className="min-w-0 scroll-mt-20 lg:sticky lg:top-20 lg:self-start" ref={resultsRef} id="results">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 id="results-heading" className="flex items-center gap-2.5 text-base font-semibold text-neutral-50">

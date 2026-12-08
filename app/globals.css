@@ -52,8 +52,10 @@ select option {
 }
 
 /* Ensure no element accidentally blows out horizontal layout on mobile */
+/* `clip` (not `hidden`): hidden turns body into a scroll container,
+   which silently breaks every position: sticky element on the site. */
 html, body {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100vw;
 }
 
