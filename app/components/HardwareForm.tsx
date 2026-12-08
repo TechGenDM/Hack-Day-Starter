@@ -262,7 +262,7 @@ export function HardwareForm({ onSubmit, loading }: HardwareFormProps) {
       {/* 1. Operating System */}
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-neutral-200">
-          1. Operating system
+          Operating system
         </legend>
         <SegmentedControl
           name="operating-system"
@@ -277,7 +277,7 @@ export function HardwareForm({ onSubmit, loading }: HardwareFormProps) {
       <fieldset className="space-y-2">
         <div className="flex items-baseline justify-between">
           <legend className="text-sm font-medium text-neutral-200">
-            2. Hardware type
+            Hardware type
           </legend>
           <span className="text-xs text-neutral-400">
             Available on {os === "macos" ? "macOS" : os === "windows" ? "Windows" : "Linux"}

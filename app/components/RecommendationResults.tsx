@@ -190,10 +190,10 @@ function ModelDetails({
           <div className="space-y-2 border-t border-neutral-800 pt-3">
             <div className="flex items-center justify-between">
               <h5 className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
-                Score Factor Breakdown
+                How the score adds up
               </h5>
               <span className="text-xs font-mono font-semibold text-emerald-400">
-                Total Score: {scoreReport.totalScore} pts
+                Total: {scoreReport.totalScore} pts
               </span>
             </div>
             <div className="divide-y divide-neutral-800/60 rounded border border-neutral-800 bg-neutral-950/60 text-xs">
@@ -315,7 +315,7 @@ function TopPick({ rec, alternatives, profile, isSelected, copiedTag, onSelect, 
 
       {/* Key facts */}
       <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-neutral-800 pt-5 sm:grid-cols-3">
-        <Spec label={model.exactManifestSizeBytes !== null ? "Download" : "Download (Ollama listed)"}>
+        <Spec label="Download">
           {model.exactManifestSizeBytes !== null
             ? `${formatGb(model.exactManifestSizeBytes / (1024 * 1024 * 1024))} GB`
             : model.sourceDisplaySize}
@@ -590,10 +590,20 @@ export function RecommendationResults({
         </section>
       )}
 
-      <p className="text-xs leading-relaxed text-neutral-500">
-        Ranked by hardware fit, use case and verified capabilities. Memory figures marked
-        &ldquo;estimate&rdquo; are Hack Day Starter heuristics, not vendor requirements.
-      </p>
+      <div className="space-y-1.5 text-xs leading-relaxed text-neutral-400">
+        <p>
+          Ranked by hardware fit, use case and verified capabilities, so a better fit can rank
+          above a model with stronger verification. Memory figures marked &ldquo;estimate&rdquo;
+          are Hack Day Starter heuristics, not vendor requirements.
+        </p>
+        <p>
+          <span className="font-medium text-emerald-400">Runtime Verified</span>: we ran it end to
+          end through our starters.{" "}
+          <span className="font-medium text-neutral-200">Source Verified</span>: its size, context
+          and capabilities match the official Ollama listing. Every recommended model is at least
+          source verified.
+        </p>
+      </div>
     </section>
   );
 }

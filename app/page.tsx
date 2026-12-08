@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { REGISTRY_METADATA, VERIFIED_MODEL_REGISTRY } from "@/lib/registry";
+import { recommendModels } from "@/lib/recommend";
+import type { HardwareProfile } from "@/lib/types";
 import { HardwareWorkbench } from "./components/HardwareWorkbench";
 import {
   CpuIcon,
@@ -11,12 +13,44 @@ import {
   SparklesIcon,
 } from "./components/ui/Icons";
 
-export default function HomePage() {
-  // Pull current active verified models for the reference matrix
-  const currentVerified = VERIFIED_MODEL_REGISTRY.filter(
-    (m) => m.lifecycle === "current" && m.verificationStatus === "verified"
-  );
+/**
+ * Sizing matrix tiers. Model names are computed from the live recommendation
+ * engine for a representative machine in each tier, so the matrix can never
+ * drift from what the Profiler actually recommends.
+ */
+const SIZING_TIERS: {
+  tier: string;
+  spec: string;
+  speed: string;
+  profile: HardwareProfile;
+}[] = [
+  {
+    tier: "8 GB Entry",
+    spec: "M1/M2/M3 Air, 8 GB laptops",
+    speed: "12–25 tok/s",
+    profile: { ramGb: 8, freeDiskSpaceGb: 100, os: "macos", gpuType: "apple-silicon", gpuVramGb: null, appleSiliconGeneration: "m2", useCase: "general", requiredCapabilities: {} },
+  },
+  {
+    tier: "16 GB Balanced",
+    spec: "MacBook 16 GB, RTX 3060/4060 (8–12 GB VRAM)",
+    speed: "25–45 tok/s",
+    profile: { ramGb: 16, freeDiskSpaceGb: 100, os: "macos", gpuType: "apple-silicon", gpuVramGb: null, appleSiliconGeneration: "m3", useCase: "general", requiredCapabilities: {} },
+  },
+  {
+    tier: "24–36 GB Power",
+    spec: "M-series Pro/Max, RTX 4080 (16 GB VRAM)",
+    speed: "35–60 tok/s",
+    profile: { ramGb: 32, freeDiskSpaceGb: 100, os: "macos", gpuType: "apple-silicon", gpuVramGb: null, appleSiliconGeneration: "m4", useCase: "general", requiredCapabilities: {} },
+  },
+  {
+    tier: "64 GB+ Workstation",
+    spec: "M-series Max/Ultra, RTX 3090/4090 (24 GB VRAM)",
+    speed: "40–80 tok/s",
+    profile: { ramGb: 64, freeDiskSpaceGb: 200, os: "macos", gpuType: "apple-silicon", gpuVramGb: null, appleSiliconGeneration: "m4", useCase: "general", requiredCapabilities: {} },
+  },
+];
 
+export default function HomePage() {
   return (
     <main className="flex-1 flex flex-col items-center px-4 py-8 sm:py-14 max-w-4xl mx-auto w-full">
       {/* ---------------------------------------------------------------- */}
@@ -132,7 +166,7 @@ export default function HomePage() {
             Hardware Tier Sizing Matrix
           </h2>
           <p className="text-sm text-neutral-400 leading-relaxed">
-            Baseline recommendations based on physical memory tiers and verified Ollama model weights.
+            What the Profiler recommends for a typical machine in each memory tier, computed from the same verified catalog.
           </p>
         </div>
 
@@ -142,48 +176,24 @@ export default function HomePage() {
               <tr>
                 <th className="py-3 px-4">Hardware Tier</th>
                 <th className="py-3 px-4">Typical Spec</th>
-                <th className="py-3 px-4">Max Weight Size</th>
-                <th className="py-3 px-4">Recommended Models</th>
-                <th className="py-3 px-4">Expected Speed</th>
+                <th className="py-3 px-4">Top Profiler picks</th>
+                <th className="py-3 px-4">Typical speed</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-800 text-neutral-400">
-              <tr className="hover:bg-neutral-900/50 transition-colors">
-                <td className="py-3.5 px-4 font-semibold text-neutral-200">8 GB Entry</td>
-                <td className="py-3.5 px-4">M1/M2/M3 Air, Intel/AMD 8GB RAM</td>
-                <td className="py-3.5 px-4 font-mono text-neutral-300">&lt; 3.5 GB</td>
-                <td className="py-3.5 px-4 text-emerald-400">
-                  Qwen 3.5 4B, Gemma 4 E4B, DeepSeek R1 1.5B
-                </td>
-                <td className="py-3.5 px-4">12–25 tok/s</td>
-              </tr>
-              <tr className="hover:bg-neutral-900/50 transition-colors">
-                <td className="py-3.5 px-4 font-semibold text-neutral-200">16 GB Balanced</td>
-                <td className="py-3.5 px-4">MacBook 16GB, RTX 3060/4060 (8-12GB VRAM)</td>
-                <td className="py-3.5 px-4 font-mono text-neutral-300">&lt; 6.5 GB</td>
-                <td className="py-3.5 px-4 text-emerald-400">
-                  Qwen 3.5 9B, Qwen 3 8B, Phi-4 Mini
-                </td>
-                <td className="py-3.5 px-4">25–45 tok/s</td>
-              </tr>
-              <tr className="hover:bg-neutral-900/50 transition-colors">
-                <td className="py-3.5 px-4 font-semibold text-neutral-200">24–36 GB Power</td>
-                <td className="py-3.5 px-4">M-Series Pro/Max, RTX 4080 (16GB VRAM)</td>
-                <td className="py-3.5 px-4 font-mono text-neutral-300">&lt; 14 GB</td>
-                <td className="py-3.5 px-4 text-emerald-400">
-                  Gemma 4 12B, GPT-OSS 20B (MoE)
-                </td>
-                <td className="py-3.5 px-4">35–60 tok/s</td>
-              </tr>
-              <tr className="hover:bg-neutral-900/50 transition-colors">
-                <td className="py-3.5 px-4 font-semibold text-neutral-200">64 GB+ Workstation</td>
-                <td className="py-3.5 px-4">M-Series Max/Ultra, RTX 3090/4090 (24GB VRAM)</td>
-                <td className="py-3.5 px-4 font-mono text-neutral-300">&lt; 28 GB</td>
-                <td className="py-3.5 px-4 text-emerald-400">
-                  Qwen 3.6 27B/35B, Qwen 3.8 27B
-                </td>
-                <td className="py-3.5 px-4">40–80 tok/s</td>
-              </tr>
+              {SIZING_TIERS.map((t) => (
+                <tr key={t.tier} className="hover:bg-neutral-900/50 transition-colors">
+                  <td className="py-3.5 px-4 font-semibold text-neutral-200">{t.tier}</td>
+                  <td className="py-3.5 px-4">{t.spec}</td>
+                  <td className="py-3.5 px-4 text-emerald-400">
+                    {recommendModels(t.profile)
+                      .slice(0, 3)
+                      .map((r) => r.model.displayName)
+                      .join(", ")}
+                  </td>
+                  <td className="py-3.5 px-4">{t.speed}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -264,7 +274,7 @@ export default function HomePage() {
               <ArrowRightIcon className="w-4 h-4 text-neutral-500 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all" />
             </div>
             <p className="text-xs text-neutral-400 leading-relaxed">
-              Browse all 17 tracked entries with exact manifest byte sizes, context windows, lifecycle states, and verified capabilities.
+              Browse all {VERIFIED_MODEL_REGISTRY.length} tracked models with exact manifest byte sizes, context windows, lifecycle states, and verified capabilities.
             </p>
           </Link>
 
@@ -309,13 +319,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="mt-14 text-xs text-neutral-500 text-center space-y-1">
-        <p>Hack Day Starter • Built for Hacktoberfest 2026 — Weekend Challenge: Build for a Friend</p>
-        <p>
-          Verified Model Registry v{REGISTRY_METADATA.registryVersion} ({REGISTRY_METADATA.verifiedDisplayDate})
-        </p>
-      </footer>
     </main>
   );
 }

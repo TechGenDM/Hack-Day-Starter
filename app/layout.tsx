@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE_URL, SITE_METADATA, GITHUB_REPO_URL } from "@/lib/site-config";
 import { ExternalLinkIcon } from "./components/ui/Icons";
+import { SiteHeader } from "./components/SiteHeader";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -87,63 +88,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-neutral-950 text-neutral-100">
-        {/* Global Navigation Header */}
-        <header className="border-b border-neutral-800/80 bg-neutral-950/80 backdrop-blur-md sticky top-0 z-40">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-sm font-semibold text-neutral-100 hover:text-white transition-colors"
-            >
-              <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
-              <span>Hack Day Starter</span>
-            </Link>
-
-            <nav
-              className="flex items-center gap-1 sm:gap-2 text-xs font-medium text-neutral-400 overflow-x-auto"
-              aria-label="Main Navigation"
-            >
-              <Link
-                href="/"
-                className="px-2.5 py-1.5 rounded-md hover:text-neutral-100 hover:bg-neutral-900 transition-colors shrink-0"
-              >
-                Profiler
-              </Link>
-              <Link
-                href="/model-registry"
-                className="px-2.5 py-1.5 rounded-md hover:text-neutral-100 hover:bg-neutral-900 transition-colors shrink-0"
-              >
-                Model Registry
-              </Link>
-              <Link
-                href="/ollama-hardware-guide"
-                className="px-2.5 py-1.5 rounded-md hover:text-neutral-100 hover:bg-neutral-900 transition-colors shrink-0 hidden sm:inline-block"
-              >
-                Hardware Guide
-              </Link>
-              <Link
-                href="/ollama-tool-calling"
-                className="px-2.5 py-1.5 rounded-md hover:text-neutral-100 hover:bg-neutral-900 transition-colors shrink-0 hidden md:inline-block"
-              >
-                Tool Calling
-              </Link>
-              <Link
-                href="/how-it-works"
-                className="px-2.5 py-1.5 rounded-md hover:text-neutral-100 hover:bg-neutral-900 transition-colors shrink-0 hidden sm:inline-block"
-              >
-                How It Works
-              </Link>
-              <a
-                href={GITHUB_REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-2.5 py-1.5 rounded-md text-neutral-400 hover:text-neutral-100 hover:bg-neutral-900 transition-colors inline-flex items-center gap-1 shrink-0"
-              >
-                <span>GitHub</span>
-                <ExternalLinkIcon className="w-3 h-3" />
-              </a>
-            </nav>
-          </div>
-        </header>
+        <SiteHeader githubUrl={GITHUB_REPO_URL} />
 
         {/* Page Content */}
         <div className="flex-1 flex flex-col">{children}</div>
