@@ -66,7 +66,7 @@ export default function HomePage() {
           href={REGISTRY_METADATA.sourceLibraryUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="hds-rise inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900/80 px-3.5 py-1.5 text-xs text-neutral-300 transition-colors hover:border-neutral-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+          className="hds-rise inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900/80 px-3.5 py-1.5 text-xs text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
           {getEligibleLocalModels().length} models verified against the Ollama library

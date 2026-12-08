@@ -116,7 +116,7 @@ function Detail({ r }: { r: RegistryRow }) {
               setTimeout(() => setCopied(false), 2000);
             }}
             aria-label={`Copy: ollama pull ${r.tag}`}
-            className={`inline-flex shrink-0 items-center gap-1.5 border-l border-neutral-800 px-3 text-xs text-neutral-400 hover:bg-neutral-900 hover:text-white ${FOCUS}`}
+            className={`inline-flex shrink-0 items-center gap-1.5 border-l border-neutral-800 px-3 text-xs text-neutral-400 hover:bg-neutral-900 hover:text-neutral-50 ${FOCUS}`}
           >
             {copied ? <CheckIcon className="h-3.5 w-3.5 text-emerald-400" /> : <CopyIcon className="h-3.5 w-3.5" />}
             {copied ? "Copied" : "Copy"}
@@ -132,7 +132,7 @@ function Detail({ r }: { r: RegistryRow }) {
         )}
         <div className="flex gap-4 text-sm">
           {[["Ollama page", r.ollamaUrl], ["Model card", r.sourceUrl]].map(([label, href]) => (
-            <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 rounded text-neutral-400 underline decoration-neutral-700 underline-offset-2 hover:text-white ${FOCUS}`}>
+            <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 rounded text-neutral-400 underline decoration-neutral-700 underline-offset-2 hover:text-neutral-50 ${FOCUS}`}>
               {label}
               <ExternalLinkIcon className="h-3 w-3" />
               <span className="sr-only"> (opens in a new tab)</span>
@@ -211,7 +211,7 @@ export function RegistryExplorer({ rows }: { rows: RegistryRow[] }) {
     `inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors ${FOCUS} ${
       active
         ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-200"
-        : "border-neutral-800 bg-neutral-900 text-neutral-300 hover:border-neutral-700 hover:text-white"
+        : "border-neutral-800 bg-neutral-900 text-neutral-300 hover:border-neutral-700 hover:text-neutral-50"
     }`;
 
   return (
@@ -353,7 +353,7 @@ export function RegistryExplorer({ rows }: { rows: RegistryRow[] }) {
         <button
           type="button"
           onClick={() => setShowAll((v) => !v)}
-          className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-sm text-neutral-400 hover:text-white ${FOCUS}`}
+          className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-sm text-neutral-400 hover:text-neutral-50 ${FOCUS}`}
         >
           <ChevronDownIcon className={`h-4 w-4 transition-transform ${showAll ? "rotate-180" : ""}`} />
           {showAll ? "Hide" : "Show"} {hidden} legacy, retired and unverified models

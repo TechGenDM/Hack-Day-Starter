@@ -5,6 +5,9 @@ import "./globals.css";
 import { SITE_URL, SITE_METADATA, GITHUB_REPO_URL } from "@/lib/site-config";
 import { ExternalLinkIcon } from "./components/ui/Icons";
 import { SiteHeader } from "./components/SiteHeader";
+import { THEME_BOOT_SCRIPT } from "./components/theme-script";
+import { getEligibleLocalModels } from "@/lib/registry";
+import { getModelApproxSizeGb } from "@/lib/memory-calculator";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -76,19 +79,28 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const paletteModels = getEligibleLocalModels().map((m) => ({
+    id: m.id,
+    name: m.displayName,
+    detail: `${m.provider} · ${getModelApproxSizeGb(m).toFixed(1)} GB`,
+  }));
+
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body className="min-h-full flex flex-col bg-neutral-950 text-neutral-100">
-        <SiteHeader githubUrl={GITHUB_REPO_URL} />
+        <SiteHeader githubUrl={GITHUB_REPO_URL} models={paletteModels} />
 
         {/* Page Content */}
         <div className="flex-1 flex flex-col">{children}</div>

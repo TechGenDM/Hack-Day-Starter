@@ -98,7 +98,7 @@ export function CodePreview({ files }: { files: StarterFile[] }) {
             setTimeout(() => setCopied(false), 2000);
           }}
           aria-label={`Copy ${file.path}`}
-          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs text-neutral-400 hover:bg-neutral-800 hover:text-white ${FOCUS}`}
+          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs text-neutral-400 hover:bg-neutral-800 hover:text-neutral-50 ${FOCUS}`}
         >
           {copied ? <CheckIcon className="h-3.5 w-3.5 text-emerald-400" /> : <CopyIcon className="h-3.5 w-3.5" />}
           {copied ? "Copied" : "Copy"}

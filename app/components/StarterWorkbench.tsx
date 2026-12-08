@@ -274,7 +274,7 @@ export function StarterWorkbench({ selectedModel, selectedAgent, explanation }: 
               <button
                 type="button"
                 onClick={() => copy("all", allCommands)}
-                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-neutral-300 hover:bg-neutral-800 hover:text-white ${FOCUS}`}
+                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-neutral-300 hover:bg-neutral-800 hover:text-neutral-50 ${FOCUS}`}
               >
                 {copied === "all" ? (
                   <CheckIcon className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
@@ -297,7 +297,7 @@ export function StarterWorkbench({ selectedModel, selectedAgent, explanation }: 
                     type="button"
                     onClick={() => copy(c.key, c.cmd)}
                     aria-label={`Copy: ${c.cmd}`}
-                    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-neutral-400 hover:bg-neutral-800 hover:text-white ${FOCUS}`}
+                    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-neutral-400 hover:bg-neutral-800 hover:text-neutral-50 ${FOCUS}`}
                   >
                     {copied === c.key ? (
                       <CheckIcon className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
