@@ -6,6 +6,7 @@ import type { AgentAvailability } from "@/lib/recommendation-insights";
 import type { StarterProjectResult } from "@/lib/starter/types";
 import type { ModelEntry, StarterType } from "@/lib/types";
 import { Callout } from "./ui/Callout";
+import { CodePreview } from "./CodePreview";
 import { Card } from "./ui/Card";
 import { AlertTriangleIcon, CheckIcon, CopyIcon, SpinnerIcon } from "./ui/Icons";
 
@@ -243,7 +244,7 @@ export function StarterWorkbench({ selectedModel, selectedAgent, explanation }: 
               </p>
               <p className="mt-1 break-all font-mono text-sm text-neutral-100">{project.projectName}.zip</p>
               <p className="mt-1 text-xs text-neutral-400">
-                {project.files.length} files: {project.files.map((f) => f.path).join(", ")}
+                {project.files.length} files, zero runtime dependencies. Preview them below.
               </p>
             </div>
             <button type="button" onClick={download} disabled={isDownloading} className={BTN_PRIMARY}>
@@ -255,6 +256,8 @@ export function StarterWorkbench({ selectedModel, selectedAgent, explanation }: 
               Download ZIP
             </button>
           </div>
+
+          <CodePreview files={project.files} />
 
           {downloadError && (
             <Callout variant="error" title="Download failed">
