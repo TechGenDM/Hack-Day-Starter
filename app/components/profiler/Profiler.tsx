@@ -188,7 +188,7 @@ export function Profiler() {
               <button
                 type="button"
                 onClick={handleShare}
-                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-neutral-800 px-3 text-xs font-medium text-neutral-300 hover:border-neutral-700 hover:text-white ${FOCUS}`}
+                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-neutral-800 px-3 text-xs font-medium text-neutral-300 hover:border-neutral-700 hover:text-neutral-50 ${FOCUS}`}
               >
                 {shared ? <CheckIcon className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" /> : <ShareIcon />}
                 {shared ? "Link copied" : "Share"}
@@ -250,7 +250,7 @@ export function Profiler() {
           className="fixed inset-x-3 bottom-3 z-30 flex min-h-12 items-center justify-between gap-3 rounded-[14px] border border-emerald-500/30 bg-neutral-900/95 px-4 text-sm shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)] backdrop-blur lg:hidden"
         >
           <span className="min-w-0 truncate text-neutral-300">
-            Best match: <strong className="font-semibold text-white">{top.model.displayName}</strong>
+            Best match: <strong className="font-semibold text-neutral-50">{top.model.displayName}</strong>
           </span>
           <span className="shrink-0 font-medium text-emerald-400">See it ↓</span>
         </a>

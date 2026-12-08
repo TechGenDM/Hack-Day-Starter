@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ExternalLinkIcon } from "./ui/Icons";
+import { CommandPalette, type PaletteModel } from "./CommandPalette";
+import { ThemeToggle } from "./ThemeToggle";
 
 export const NAV_LINKS = [
   { href: "/", label: "Profiler" },
@@ -16,7 +18,7 @@ export const NAV_LINKS = [
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400";
 
-export function SiteHeader({ githubUrl }: { githubUrl: string }) {
+export function SiteHeader({ githubUrl, models }: { githubUrl: string; models: PaletteModel[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -39,7 +41,7 @@ export function SiteHeader({ githubUrl }: { githubUrl: string }) {
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href="/"
-          className={`flex items-center gap-2 rounded text-sm font-semibold text-neutral-100 transition-colors hover:text-white ${FOCUS}`}
+          className={`flex items-center gap-2 rounded text-sm font-semibold text-neutral-100 transition-colors hover:text-neutral-50 ${FOCUS}`}
         >
           <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
           <span>Hack Day Starter</span>
@@ -65,7 +67,7 @@ export function SiteHeader({ githubUrl }: { githubUrl: string }) {
             href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-neutral-400 transition-colors hover:bg-neutral-900 hover:text-neutral-100 ${FOCUS}`}
+            className={`hidden items-center gap-1 rounded-md px-2.5 py-1.5 text-neutral-400 transition-colors hover:bg-neutral-900 hover:text-neutral-100 lg:inline-flex ${FOCUS}`}
           >
             GitHub
             <ExternalLinkIcon className="h-3 w-3" />
@@ -73,13 +75,17 @@ export function SiteHeader({ githubUrl }: { githubUrl: string }) {
           </a>
         </nav>
 
+        <div className="flex items-center gap-1">
+        <CommandPalette models={models} />
+        <ThemeToggle className={FOCUS} />
+
         {/* Phone menu button */}
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="mobile-menu"
-          className={`-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-neutral-300 hover:bg-neutral-900 hover:text-white md:hidden ${FOCUS}`}
+          className={`-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-neutral-300 hover:bg-neutral-900 hover:text-neutral-50 md:hidden ${FOCUS}`}
         >
           <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -97,6 +103,7 @@ export function SiteHeader({ githubUrl }: { githubUrl: string }) {
             )}
           </svg>
         </button>
+        </div>
       </div>
 
       {/* Phone menu sheet */}
@@ -115,8 +122,8 @@ export function SiteHeader({ githubUrl }: { githubUrl: string }) {
                   onClick={() => setOpen(false)}
                   className={`flex min-h-12 items-center rounded-lg px-3 text-base font-medium ${FOCUS} ${
                     isActive(l.href)
-                      ? "bg-neutral-900 text-white"
-                      : "text-neutral-300 hover:bg-neutral-900 hover:text-white"
+                      ? "bg-neutral-900 text-neutral-50"
+                      : "text-neutral-300 hover:bg-neutral-900 hover:text-neutral-50"
                   }`}
                 >
                   {isActive(l.href) && (
@@ -131,7 +138,7 @@ export function SiteHeader({ githubUrl }: { githubUrl: string }) {
                 href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex min-h-12 items-center gap-1.5 rounded-lg px-3 text-base font-medium text-neutral-300 hover:bg-neutral-900 hover:text-white ${FOCUS}`}
+                className={`flex min-h-12 items-center gap-1.5 rounded-lg px-3 text-base font-medium text-neutral-300 hover:bg-neutral-900 hover:text-neutral-50 ${FOCUS}`}
               >
                 GitHub
                 <ExternalLinkIcon className="h-3.5 w-3.5" />
