@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArticleShell } from "../components/article/ArticleShell";
 import {
   CheckIcon,
   InfoIcon,
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function HowItWorksPage() {
   return (
-    <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-14 space-y-12">
+    <ArticleShell path="/how-it-works">
       {/* ---------------------------------------------------------------- */}
       {/* Header */}
       {/* ---------------------------------------------------------------- */}
@@ -38,7 +39,7 @@ export default function HowItWorksPage() {
           <span className="text-neutral-400">Deterministic Engine</span>
         </div>
 
-        <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-neutral-100">
+        <h1 className="text-[32px] sm:text-[44px] leading-tight font-semibold tracking-tight text-neutral-50">
           How Hack Day Starter Works
         </h1>
 
@@ -51,7 +52,7 @@ export default function HowItWorksPage() {
       {/* Section 1: Deterministic vs. Probabilistic Recommenders */}
       {/* ---------------------------------------------------------------- */}
       <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-bold text-neutral-100">
+        <h2 className="text-xl sm:text-2xl font-semibold text-neutral-50">
           1. Deterministic Rules Beat LLM Hallucinations
         </h2>
         <div className="text-xs sm:text-sm text-neutral-300 leading-relaxed space-y-3">
@@ -68,7 +69,7 @@ export default function HowItWorksPage() {
       {/* Section 2: The Two-Stage Evaluation Pipeline */}
       {/* ---------------------------------------------------------------- */}
       <section className="space-y-6">
-        <h2 className="text-xl sm:text-2xl font-bold text-neutral-100">
+        <h2 className="text-xl sm:text-2xl font-semibold text-neutral-50">
           2. The Two-Stage Pipeline: Safety Gates & Scoring
         </h2>
 
@@ -138,7 +139,7 @@ export default function HowItWorksPage() {
 
             <div className="p-3.5 rounded-lg bg-neutral-950 border border-neutral-800 flex items-start justify-between gap-4">
               <div>
-                <span className="font-bold text-purple-400 block text-sm">Hardware Acceleration (Up to 20 Points)</span>
+                <span className="font-bold text-emerald-400 block text-sm">Hardware Acceleration (Up to 20 Points)</span>
                 <p className="text-neutral-400 mt-1">
                   Awards bonuses when models can be 100% offloaded to NVIDIA CUDA Tensor Cores or Apple Silicon Metal unified memory.
                 </p>
@@ -163,7 +164,7 @@ export default function HowItWorksPage() {
       {/* Section 3: The 1.5 GB Buffer Rationale */}
       {/* ---------------------------------------------------------------- */}
       <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-bold text-neutral-100">
+        <h2 className="text-xl sm:text-2xl font-semibold text-neutral-50">
           3. The 1.5 GB Safety Buffer Rationale
         </h2>
         <div className="text-xs sm:text-sm text-neutral-300 leading-relaxed space-y-3">
@@ -176,21 +177,6 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
-      {/* Navigation Footer */}
-      <div className="pt-6 border-t border-neutral-800 flex flex-wrap items-center justify-between gap-4 text-xs">
-        <Link
-          href="/"
-          className="px-4 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 transition-colors"
-        >
-          ← Back to Hardware Profiler
-        </Link>
-        <Link
-          href="/model-registry"
-          className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors"
-        >
-          View Model Registry →
-        </Link>
-      </div>
-    </main>
+    </ArticleShell>
   );
 }

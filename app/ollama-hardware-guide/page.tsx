@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArticleShell } from "../components/article/ArticleShell";
 import {
   CpuIcon,
   HardDriveIcon,
@@ -26,19 +27,19 @@ export const metadata: Metadata = {
 
 export default function HardwareGuidePage() {
   return (
-    <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-14 space-y-12">
+    <ArticleShell path="/ollama-hardware-guide">
       {/* ---------------------------------------------------------------- */}
       {/* Header */}
       {/* ---------------------------------------------------------------- */}
       <header className="space-y-4">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-xs text-neutral-300">
-          <span className="w-2 h-2 rounded-full bg-sky-500" aria-hidden="true" />
+          <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
           <span>Technical Whitepaper</span>
           <span className="text-neutral-600" aria-hidden="true">•</span>
           <span className="text-neutral-400">Hardware Engineering</span>
         </div>
 
-        <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-neutral-100">
+        <h1 className="text-[32px] sm:text-[44px] leading-tight font-semibold tracking-tight text-neutral-50">
           Ollama Hardware Requirements Guide
         </h1>
 
@@ -51,7 +52,7 @@ export default function HardwareGuidePage() {
       {/* Section 1: The Core Law of Local LLM Inference */}
       {/* ---------------------------------------------------------------- */}
       <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-bold text-neutral-100">
+        <h2 className="text-xl sm:text-2xl font-semibold text-neutral-50">
           1. The Fundamental Law: Memory Bandwidth vs. Compute
         </h2>
         <div className="text-xs sm:text-sm text-neutral-300 leading-relaxed space-y-3">
@@ -76,7 +77,7 @@ export default function HardwareGuidePage() {
       {/* Section 2: Hardware Architectures Compared */}
       {/* ---------------------------------------------------------------- */}
       <section className="space-y-6">
-        <h2 className="text-xl sm:text-2xl font-bold text-neutral-100">
+        <h2 className="text-xl sm:text-2xl font-semibold text-neutral-50">
           2. Comparing Compute & Memory Architectures
         </h2>
 
@@ -160,7 +161,7 @@ export default function HardwareGuidePage() {
       {/* Section 3: KV Cache Overhead */}
       {/* ---------------------------------------------------------------- */}
       <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-bold text-neutral-100">
+        <h2 className="text-xl sm:text-2xl font-semibold text-neutral-50">
           3. The Hidden Memory Multiplier: KV Cache
         </h2>
         <div className="text-xs sm:text-sm text-neutral-300 leading-relaxed space-y-3">
@@ -234,21 +235,6 @@ export default function HardwareGuidePage() {
         </div>
       </section>
 
-      {/* Navigation Footer */}
-      <div className="pt-6 border-t border-neutral-800 flex flex-wrap items-center justify-between gap-4 text-xs">
-        <Link
-          href="/"
-          className="px-4 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 transition-colors"
-        >
-          ← Back to Hardware Profiler
-        </Link>
-        <Link
-          href="/model-registry"
-          className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors"
-        >
-          Browse Verified Model Registry →
-        </Link>
-      </div>
-    </main>
+    </ArticleShell>
   );
 }
