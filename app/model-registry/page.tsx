@@ -7,11 +7,12 @@ import {
 } from "@/lib/registry";
 import { getModelApproxSizeGb, getModelMemoryReport } from "@/lib/memory-calculator";
 import { RegistryExplorer, type RegistryRow } from "./RegistryExplorer";
+import { buildLibraryRows, OLLAMA_LIBRARY } from "./library-rows";
 
 export const metadata: Metadata = {
   title: "Verified Ollama Model Registry — Hardware Specs & Benchmarks",
   description:
-    "Explore the verified model registry for Ollama. Exact manifest sizes in bytes, context token windows, verified capabilities, official vendor guidance, and empirical memory estimates.",
+    "Explore the verified model registry for Ollama, plus every model in the Ollama library, synced daily. Exact manifest sizes in bytes, context token windows, verified capabilities, official vendor guidance, and empirical memory estimates.",
   alternates: {
     canonical: "/model-registry",
   },
@@ -29,6 +30,11 @@ export default function ModelRegistryPage() {
   const currentVerified = allModels.filter(
     (m) => m.lifecycle === "current" && m.verificationStatus === "verified"
   ).length;
+
+  const library = buildLibraryRows(OLLAMA_LIBRARY, allModels);
+  const syncedLabel = OLLAMA_LIBRARY.models.length
+    ? `on ${new Date(OLLAMA_LIBRARY.syncedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}`
+    : "";
 
   const rows: RegistryRow[] = allModels.map((m, i) => {
     const mem = getModelMemoryReport(m);
@@ -81,21 +87,22 @@ export default function ModelRegistryPage() {
           Every model we track, checked against Ollama
         </h1>
         <p className="max-w-3xl text-base leading-relaxed text-neutral-400">
-          {currentVerified} current, verified models out of {allModels.length} tracked. Sizes and context
-          windows come straight from the official Ollama library; memory figures say whether they are vendor
-          guidance or our estimate. Last verified {REGISTRY_METADATA.verifiedDisplayDate} · catalog v
+          {currentVerified} hand-picked models we verify every day
+          {library.length > 0 ? <>, plus all {library.length} models in the Ollama library, synced automatically</> : null}.
+          Sizes and context windows come straight from the official Ollama library; memory figures say whether
+          they are vendor guidance or our estimate. Last verified {REGISTRY_METADATA.verifiedDisplayDate} · catalog v
           {REGISTRY_METADATA.registryVersion}.
         </p>
       </header>
 
-      <RegistryExplorer rows={rows} />
+      <RegistryExplorer rows={rows} library={library} syncedLabel={syncedLabel} />
 
       <details className="group rounded-[14px] border border-neutral-800 bg-neutral-900/40 p-5 sm:p-6">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-base font-semibold text-neutral-100 [&::-webkit-details-marker]:hidden">
           How we verify these numbers
           <span className="text-neutral-500 transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
         </summary>
-        <div className="mt-4 grid grid-cols-1 gap-5 text-sm md:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-5 text-sm md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1.5">
             <h2 className="font-semibold text-neutral-100">Observed from Ollama</h2>
             <p className="leading-relaxed text-neutral-400">
@@ -115,6 +122,13 @@ export default function ModelRegistryPage() {
             <p className="leading-relaxed text-neutral-400">
               Where no vendor figure exists: download size plus KV cache and OS headroom, marked
               &ldquo;estimate&rdquo; so it is never mistaken for a requirement.
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="font-semibold text-neutral-100">All Ollama models</h2>
+            <p className="leading-relaxed text-neutral-400">
+              The full library is copied from ollama.com once a day, one page at a time. We don&rsquo;t check
+              these by hand, so they are marked &ldquo;Auto-synced&rdquo; and never recommended by the Profiler.
             </p>
           </div>
         </div>
