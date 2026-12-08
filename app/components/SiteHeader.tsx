@@ -43,7 +43,13 @@ export function SiteHeader({ githubUrl, models }: { githubUrl: string; models: P
           href="/"
           className={`flex items-center gap-2 rounded text-sm font-semibold text-neutral-100 transition-colors hover:text-neutral-50 ${FOCUS}`}
         >
-          <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+          <svg viewBox="0 0 32 32" className="h-6 w-6 shrink-0" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#09090b" />
+            <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#10b981" strokeOpacity="0.45" />
+            <rect x="7" y="9" width="18" height="3" rx="1.5" fill="#10b981" />
+            <rect x="7" y="14.5" width="12" height="3" rx="1.5" fill="#10b981" fillOpacity="0.65" />
+            <rect x="7" y="20" width="7" height="3" rx="1.5" fill="#10b981" fillOpacity="0.35" />
+          </svg>
           <span>Hack Day Starter</span>
         </Link>
 

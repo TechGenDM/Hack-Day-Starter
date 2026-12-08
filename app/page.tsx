@@ -57,25 +57,29 @@ export default function HomePage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(16,185,129,0.16),transparent_70%)]"
       />
-      <header className="relative mx-auto max-w-3xl px-4 pt-8 pb-7 text-center sm:pt-16 sm:pb-12">
+      <header className="relative isolate mx-auto max-w-3xl px-4 pt-8 pb-7 text-center sm:pt-16 sm:pb-12">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -top-14 -z-10 mx-auto h-72 max-w-2xl bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.14),transparent_65%)]"
+        />
         <a
           href={REGISTRY_METADATA.sourceLibraryUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900/80 px-3.5 py-1.5 text-xs text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+          className="hds-rise inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900/80 px-3.5 py-1.5 text-xs text-neutral-300 transition-colors hover:border-neutral-700 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
           {getEligibleLocalModels().length} models verified against the Ollama library
           <span className="hidden text-neutral-600 sm:inline" aria-hidden="true">·</span>
           <span className="hidden text-neutral-400 sm:inline">{REGISTRY_METADATA.verifiedDisplayDate.replace(/ \d{2}:\d{2} UTC$/, "")}</span>
         </a>
-        <h1 className="mt-5 text-[32px] font-semibold leading-[1.08] tracking-tight text-neutral-50 sm:text-[52px]">
+        <h1 className="hds-rise mt-5 text-[32px] font-semibold leading-[1.08] tracking-tight text-neutral-50 [animation-delay:60ms] sm:text-[52px]">
           Find the best local AI model{" "}
           <span className="bg-gradient-to-r from-emerald-300 to-emerald-500 bg-clip-text text-transparent sm:block">
             for your machine
           </span>
         </h1>
-        <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-neutral-400 sm:text-lg">
+        <p className="hds-rise mx-auto mt-3 max-w-xl text-base leading-relaxed text-neutral-400 [animation-delay:120ms] sm:text-lg">
           Matched to your memory and GPU, then a working Ollama starter project in a minute. No sign-up, nothing to install first.
         </p>
       </header>
