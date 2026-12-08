@@ -1,0 +1,49 @@
+name: Verify model catalog
+
+# Re-checks every verified model against the official Ollama library once a day.
+# If everything matches, commits the new "Catalog verified" timestamp to main,
+# which triggers a normal Vercel production deploy. If anything is missing or
+# changed, the job fails (GitHub emails the repo owner) and the date is NOT bumped.
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # daily at 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verify-catalog
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check catalog against ollama.com
+        run: npm run verify-catalog
+
+      - name: Commit new verification timestamp
+        run: |
+          if git diff --quiet -- lib/catalog-verification.json; then
+            echo "No change to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lib/catalog-verification.json
+          git commit -m "chore(catalog): verified against Ollama library $(date -u +%Y-%m-%d)"
+          git push origin HEAD:main
