@@ -38,8 +38,10 @@ const ctx = (t: number) => (t >= 1024 * 1024 ? `${Math.round(t / 1024 / 1024)}M`
 function sizesLabel(r: LibraryRow) {
   const local = r.variants.filter((v) => v[1] !== null);
   if (local.length === 0) return "Cloud";
-  if (local.length === 1) return local[0][1]!;
-  return `${local[0][1]} – ${local[local.length - 1][1]}`;
+  // Sizes can themselves be ranges ("6.6GB - 9.5GB"): show smallest low to largest high.
+  const low = local[0][1]!.split(" - ")[0];
+  const high = local[local.length - 1][1]!.split(" - ").pop()!;
+  return low === high ? low : `${low} – ${high}`;
 }
 
 function TierBadge({ r }: { r: LibraryRow }) {
@@ -62,7 +64,7 @@ function Caps({ r }: { r: LibraryRow }) {
     r.audio && "Audio",
     r.embedding && "Embedding",
   ].filter(Boolean) as string[];
-  if (caps.length === 0) return <span className="text-neutral-500">Text</span>;
+  if (caps.length === 0) return <span className="text-sm text-neutral-500">Text</span>;
   return (
     <span className="flex flex-wrap gap-1">
       {caps.map((c) => (
@@ -114,7 +116,7 @@ function Detail({ r, syncedLabel, onOpenVerified }: { r: LibraryRow; syncedLabel
               return (
                 <tr key={tag}>
                   <td className="px-3 py-1.5">
-                    <code className="break-all font-mono text-neutral-200">ollama pull {full}</code>
+                    <code className="break-words font-mono text-neutral-200">ollama pull {full}</code>
                     {isDefault && <span className="ml-2 text-xs text-neutral-500">default</span>}
                     <span className="block text-xs text-neutral-500 sm:hidden">
                       {size ?? "Runs on Ollama cloud"} · {ctx(context)} context
