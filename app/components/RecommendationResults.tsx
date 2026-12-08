@@ -17,8 +17,10 @@ import {
 } from "@/lib/recommendation-insights";
 import type { HardwareProfile, ModelEntry, Recommendation } from "@/lib/types";
 import { Callout } from "./ui/Callout";
+import { MemoryMeter } from "./profiler/MemoryMeter";
 import {
   AlertTriangleIcon,
+  ArrowRightIcon,
   CheckIcon,
   ChevronDownIcon,
   CopyIcon,
@@ -41,16 +43,11 @@ import {
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400";
 
-const BTN_PRIMARY = `inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-md bg-emerald-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-500 active:bg-emerald-700 cursor-pointer ${FOCUS}`;
-const BTN_PRIMARY_SELECTED = `inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-emerald-700 bg-emerald-950 px-5 text-sm font-semibold text-emerald-300 transition-colors hover:bg-emerald-900 cursor-pointer ${FOCUS}`;
-const BTN_SECONDARY = `inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-neutral-700 px-4 text-sm font-medium text-neutral-200 transition-colors hover:bg-neutral-800 cursor-pointer ${FOCUS}`;
+const BTN_PRIMARY = `inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-500 active:bg-emerald-700 cursor-pointer ${FOCUS}`;
+const BTN_PRIMARY_SELECTED = `inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-emerald-700 bg-emerald-950 px-5 text-sm font-semibold text-emerald-300 transition-colors hover:bg-emerald-900 cursor-pointer ${FOCUS}`;
+const BTN_SECONDARY = `inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-neutral-700 bg-neutral-900 px-4 text-sm font-medium text-neutral-200 transition-colors hover:bg-neutral-800 cursor-pointer ${FOCUS}`;
 const LINK = `inline-flex items-center gap-1 rounded text-neutral-300 underline decoration-neutral-600 underline-offset-2 transition-colors hover:text-neutral-100 ${FOCUS}`;
 
-const FIT_TEXT: Record<FitTone, string> = {
-  comfortable: "text-emerald-400",
-  fits: "text-sky-300",
-  tight: "text-amber-300",
-};
 
 // ---------------------------------------------------------------------------
 // Small building blocks
@@ -116,12 +113,8 @@ function ModelDetails({
   profile?: HardwareProfile;
   label: string;
 }) {
-  const model = rec.model;
-  const mem = getModelMemoryReport(model);
-  const scoreReport = profile ? getScoreBreakdown(model, profile) : null;
-
   return (
-    <details className="group mt-4 border-t border-neutral-800 pt-3">
+    <details className="group mt-3">
       <summary
         className={`inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-sm text-neutral-400 transition-colors hover:text-neutral-200 [&::-webkit-details-marker]:hidden ${FOCUS}`}
       >
@@ -131,8 +124,20 @@ function ModelDetails({
         />
         {label}
       </summary>
+      <div className="mt-3">
+        <ModelDetailsBody rec={rec} profile={profile} />
+      </div>
+    </details>
+  );
+}
 
-      <div className="mt-3 space-y-4 text-sm text-neutral-300">
+function ModelDetailsBody({ rec, profile }: { rec: Recommendation; profile?: HardwareProfile }) {
+  const model = rec.model;
+  const mem = getModelMemoryReport(model);
+  const scoreReport = profile ? getScoreBreakdown(model, profile) : null;
+
+  return (
+      <div className="space-y-4 text-sm text-neutral-300">
         <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
           <Spec label="Quantization">{model.quantization}</Spec>
           <Spec label="License">{model.license}</Spec>
@@ -221,13 +226,32 @@ function ModelDetails({
           <ExternalLink href={model.sourceUrl}>Model card</ExternalLink>
         </div>
       </div>
-    </details>
   );
 }
 
 // ---------------------------------------------------------------------------
 // Top Pick
 // ---------------------------------------------------------------------------
+
+const FIT_BADGE: Record<FitTone, string> = {
+  comfortable: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+  fits: "border-sky-500/30 bg-sky-500/10 text-sky-300",
+  tight: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+};
+
+function FitBadge({ tone, label }: { tone: FitTone; label: string }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${FIT_BADGE[tone]}`}
+    >
+      {tone === "tight" && <AlertTriangleIcon className="h-3 w-3" aria-hidden="true" />}
+      {label}
+    </span>
+  );
+}
+
+/** Engine reasons carry point values for transparency; the headline list reads cleaner without them. */
+const plainReason = (r: string) => r.replace(/\s*\(\+?[\d.]+ pts?\)/g, "");
 
 interface TopPickProps {
   rec: Recommendation;
@@ -244,7 +268,7 @@ function TopPick({ rec, alternatives, profile, isSelected, copiedTag, onSelect, 
   const fit = getFitSummary(rec, profile);
   const verification = getVerificationSummary(model);
   const memory = getMemoryRequirement(model);
-  const reasons = getWhyReasons(rec, alternatives, profile);
+  const reasons = getWhyReasons(rec, alternatives, profile).map(plainReason);
   const tradeoff = getTradeoff(rec, alternatives);
   const capabilities = getCapabilityList(model);
   const agent = getAgentAvailability(
@@ -255,163 +279,64 @@ function TopPick({ rec, alternatives, profile, isSelected, copiedTag, onSelect, 
   return (
     <article
       aria-labelledby="top-pick-heading"
-      className={`rounded-lg border p-5 sm:p-7 ${
-        isSelected ? "border-emerald-600/70 bg-neutral-900" : "border-neutral-600 bg-neutral-900"
+      className={`hds-rise relative overflow-hidden rounded-[14px] border p-5 sm:p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_10px_40px_-16px_rgba(16,185,129,0.35)] ${
+        isSelected ? "border-emerald-500/60 bg-neutral-900" : "border-neutral-700/80 bg-neutral-900"
       }`}
     >
-      {/* Identity + fit */}
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-            Top pick
-          </p>
-          <h3
-            id="top-pick-heading"
-            className="mt-1 break-words text-2xl font-semibold tracking-tight text-neutral-50 sm:text-3xl"
-          >
-            {model.displayName}
-          </h3>
-          <p className="mt-1 text-sm text-neutral-400">
-            {model.provider} · {model.parameterCount}
-            {model.activeParameterCount ? ` (${model.activeParameterCount} active)` : ""} ·{" "}
-            {model.quantization}
-          </p>
-        </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-0 h-48 w-72 rounded-full bg-emerald-500/10 blur-3xl"
+      />
+      <div className="relative flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">Best match</p>
+        <FitBadge tone={fit.tone} label={fit.label} />
+      </div>
+      <h3
+        id="top-pick-heading"
+        className="relative mt-1.5 break-words text-[28px] font-semibold leading-tight tracking-tight text-neutral-50"
+      >
+        {model.displayName}
+      </h3>
+      <p className="relative mt-1 text-sm text-neutral-400">
+        {model.provider} · {model.parameterCount}
+        {model.activeParameterCount ? ` (${model.activeParameterCount} active)` : ""} · {formatContext(model.contextTokens)} context
+        {capabilities.length > 0 ? ` · ${capabilities.join(", ")}` : ""}
+      </p>
 
-        <div className="shrink-0">
-          <p className="text-xs text-neutral-500">Fit</p>
-          <p
-            className={`mt-0.5 inline-flex items-center gap-1.5 text-lg font-semibold ${FIT_TEXT[fit.tone]}`}
-          >
-            {fit.tone === "tight" && <AlertTriangleIcon className="h-4 w-4" aria-hidden="true" />}
-            {fit.label}
-          </p>
-        </div>
+      <div className="relative mt-5">
+        <MemoryMeter model={model} ramGb={profile.ramGb} />
       </div>
 
-      <p className="mt-3 text-sm leading-relaxed text-neutral-300">{model.description}</p>
-      <p className="mt-1 text-sm leading-relaxed text-neutral-400">{fit.detail}</p>
-
-      {/* Why this model */}
-      <div className="mt-6 border-t border-neutral-800 pt-5">
-        <h4 className="text-sm font-semibold text-neutral-100">Why this model</h4>
-        <ul className="mt-3 space-y-2.5">
-          {reasons.map((reason) => (
-            <li key={reason} className="flex items-start gap-2.5 text-sm leading-relaxed text-neutral-300">
-              <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-              <span className="min-w-0">{reason}</span>
-            </li>
-          ))}
-        </ul>
-        {tradeoff && (
-          <p className="mt-3 flex items-start gap-2.5 text-sm leading-relaxed text-neutral-400">
-            <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500" aria-hidden="true" />
-            <span className="min-w-0">
-              <span className="font-medium text-neutral-300">Trade-off:</span> {tradeoff}
-            </span>
-          </p>
-        )}
-      </div>
-
-      {/* Key facts */}
-      <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-neutral-800 pt-5 sm:grid-cols-3">
-        <Spec label="Download">
-          {model.exactManifestSizeBytes !== null
-            ? `${formatGb(model.exactManifestSizeBytes / (1024 * 1024 * 1024))} GB`
-            : model.sourceDisplaySize}
-        </Spec>
-        <Spec label="Memory needed">{memory.label}</Spec>
-        <Spec label="Context window">{formatContext(model.contextTokens)} tokens</Spec>
-      </dl>
-
-      {/* Capabilities + verification */}
-      <div className="mt-6 space-y-3 border-t border-neutral-800 pt-5">
-        <p className="text-sm text-neutral-300">
-          <span className="text-neutral-500">Capabilities: </span>
-          {capabilities.length > 0 ? capabilities.join(" · ") : "Text generation"}
-        </p>
-        <div className="flex items-start gap-2.5">
-          {verification.state === "runtime-verified" ? (
+      <ul className="relative mt-5 space-y-2">
+        {reasons.map((reason) => (
+          <li key={reason} className="flex items-start gap-2.5 text-sm leading-relaxed text-neutral-300">
             <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-          ) : (
-            <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500" aria-hidden="true" />
-          )}
-          <div className="min-w-0">
-            <p
-              className={`text-sm font-medium ${
-                verification.state === "runtime-verified" ? "text-emerald-400" : "text-neutral-200"
-              }`}
-            >
-              {verification.label}
-            </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">{verification.detail}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Starter availability */}
-      <div className="mt-6 border-t border-neutral-800 pt-5">
-        <h4 className="text-sm font-semibold text-neutral-100">Starter templates</h4>
-        <ul className="mt-3 divide-y divide-neutral-800 rounded-md border border-neutral-800">
-          <li className="flex flex-col gap-1 p-3 sm:flex-row sm:gap-4">
-            <span className="w-40 shrink-0 text-sm font-medium text-neutral-200">Local Chat</span>
-            <div className="min-w-0">
-              <p className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-400">
-                <CheckIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                Available
-              </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
-                Streaming CLI chat against your local Ollama.
-              </p>
-            </div>
+            <span className="min-w-0">{reason}</span>
           </li>
-          <li className="flex flex-col gap-1 p-3 sm:flex-row sm:gap-4">
-            <span className="w-40 shrink-0 text-sm font-medium text-neutral-200">
-              Tool-calling Agent
-            </span>
-            <div className="min-w-0">
-              <p
-                className={`inline-flex items-center gap-1.5 text-sm font-medium ${
-                  agent.available ? "text-emerald-400" : "text-amber-300"
-                }`}
-              >
-                {agent.available ? (
-                  <CheckIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <AlertTriangleIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                {agent.headline}
-              </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">{agent.reason}</p>
-              {agent.suggestion && (
-                <p className="mt-1 text-xs font-medium leading-relaxed text-neutral-300">
-                  {agent.suggestion}
-                </p>
-              )}
-            </div>
-          </li>
-        </ul>
-      </div>
+        ))}
+      </ul>
 
-      {/* Action */}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="relative mt-6 flex flex-col gap-3 sm:flex-row sm:items-stretch">
         <button
           type="button"
           onClick={() => onSelect(model)}
           aria-label={
             isSelected
-              ? `Selected: ${model.displayName}. Continue to starter options`
-              : `Use this model: ${model.displayName}`
+              ? `Selected: ${model.displayName}. Go to starter`
+              : `Get a starter project for ${model.displayName}`
           }
           className={isSelected ? BTN_PRIMARY_SELECTED : BTN_PRIMARY}
         >
           {isSelected ? (
             <>
               <CheckIcon className="h-4 w-4" aria-hidden="true" />
-              Selected
+              Starter below
             </>
           ) : (
-            "Use this model"
+            <>
+              Get starter
+              <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+            </>
           )}
         </button>
         <div className="min-w-0 sm:flex-1">
@@ -419,7 +344,64 @@ function TopPick({ rec, alternatives, profile, isSelected, copiedTag, onSelect, 
         </div>
       </div>
 
-      <ModelDetails rec={rec} profile={profile} label="Details and sources" />
+      <details className="group relative mt-5 border-t border-neutral-800 pt-3">
+        <summary
+          className={`inline-flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded text-sm text-neutral-400 transition-colors hover:text-neutral-200 [&::-webkit-details-marker]:hidden ${FOCUS}`}
+        >
+          <ChevronDownIcon className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+          Why this model, verification and sources
+        </summary>
+        <div className="mt-4 space-y-5 text-sm">
+          <p className="leading-relaxed text-neutral-300">{model.description} {fit.detail}</p>
+          {tradeoff && (
+            <p className="flex items-start gap-2.5 leading-relaxed text-neutral-400">
+              <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500" aria-hidden="true" />
+              <span className="min-w-0">
+                <span className="font-medium text-neutral-300">Trade-off:</span> {tradeoff}
+              </span>
+            </p>
+          )}
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+            <Spec label="Download">
+              {model.exactManifestSizeBytes !== null
+                ? `${formatGb(model.exactManifestSizeBytes / (1024 * 1024 * 1024))} GB`
+                : model.sourceDisplaySize}
+            </Spec>
+            <Spec label="Memory needed">{memory.label}</Spec>
+            <Spec label="Context window">{formatContext(model.contextTokens)} tokens</Spec>
+          </dl>
+          <div className="flex items-start gap-2.5">
+            {verification.state === "runtime-verified" ? (
+              <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+            ) : (
+              <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500" aria-hidden="true" />
+            )}
+            <div className="min-w-0">
+              <p className={`font-medium ${verification.state === "runtime-verified" ? "text-emerald-400" : "text-neutral-200"}`}>
+                {verification.label}
+              </p>
+              <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">{verification.detail}</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2.5">
+            {agent.available ? (
+              <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+            ) : (
+              <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+            )}
+            <div className="min-w-0">
+              <p className="font-medium text-neutral-200">
+                Starters: Local Chat{agent.available ? " and Tool-calling Agent" : " only"}
+              </p>
+              <p className="mt-0.5 text-xs leading-relaxed text-neutral-400">
+                {agent.reason}
+                {agent.suggestion ? ` ${agent.suggestion}` : ""}
+              </p>
+            </div>
+          </div>
+          <ModelDetailsBody rec={rec} profile={profile} />
+        </div>
+      </details>
     </article>
   );
 }
@@ -441,63 +423,38 @@ function AlternativeRow({ rec, rank, top, profile, isSelected, onSelect }: Alter
   const model = rec.model;
   const fit = getFitSummary(rec, profile);
   const verification = getVerificationSummary(model);
-  const memory = getMemoryRequirement(model);
   const notes = getAlternativeNotes(rec, top, profile);
   const agentAvailable = model.capabilities.tools === true;
   const headingId = `alt-heading-${model.id}`;
 
   return (
     <li className="p-4 sm:p-5" aria-labelledby={headingId}>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-            <span className="text-xs tabular-nums text-neutral-500">#{rank}</span>
-            <h4
-              id={headingId}
-              className="min-w-0 break-words text-base font-semibold text-neutral-100"
-            >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
+        <div className="min-w-0 flex-1 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className="font-mono text-xs tabular-nums text-neutral-500">#{rank}</span>
+            <h4 id={headingId} className="min-w-0 break-words text-base font-semibold text-neutral-100">
               {model.displayName}
             </h4>
-            <span className="text-sm text-neutral-500">{model.provider}</span>
+            <FitBadge tone={fit.tone} label={fit.label} />
           </div>
-
-          <p className="mt-1.5 text-sm text-neutral-400">
-            {model.exactManifestSizeBytes !== null
-              ? `${formatGb(model.exactManifestSizeBytes / (1024 * 1024 * 1024))} GB download`
-              : `${model.sourceDisplaySize} download`}{" "}
-            · Needs {memory.label} · {formatContext(model.contextTokens)} context
-          </p>
-
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-            <span className={`font-medium ${FIT_TEXT[fit.tone]}`}>Fit: {fit.label}</span>
-            <span className={agentAvailable ? "text-neutral-300" : "text-amber-300"}>
-              Agent starter: {agentAvailable ? "Yes" : "No"}
-            </span>
-            <span
-              className={
-                verification.state === "runtime-verified" ? "text-emerald-400" : "text-neutral-400"
-              }
-            >
+          <MemoryMeter model={model} ramGb={profile.ramGb} compact />
+          <p className="text-xs leading-relaxed text-neutral-400">
+            {model.provider} · {formatContext(model.contextTokens)} context · Agent starter{" "}
+            {agentAvailable ? "yes" : "no"} ·{" "}
+            <span className={verification.state === "runtime-verified" ? "text-emerald-400" : ""}>
               {verification.shortLabel}
             </span>
+            {notes.length > 0 && <> · {notes.join(" ")}</>}
           </p>
-
-          {notes.length > 0 && (
-            <ul className="mt-2 space-y-0.5 text-xs leading-relaxed text-neutral-400">
-              {notes.map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          )}
         </div>
-
         <button
           type="button"
           onClick={() => onSelect(model)}
           aria-label={
             isSelected
-              ? `Selected: ${model.displayName}. Continue to starter options`
-              : `Use this model: ${model.displayName}`
+              ? `Selected: ${model.displayName}. Go to starter`
+              : `Use ${model.displayName} instead`
           }
           className={`${isSelected ? BTN_PRIMARY_SELECTED : BTN_SECONDARY} sm:shrink-0`}
         >
@@ -507,11 +464,10 @@ function AlternativeRow({ rec, rank, top, profile, isSelected, onSelect }: Alter
               Selected
             </>
           ) : (
-            "Use this model"
+            "Use instead"
           )}
         </button>
       </div>
-
       <ModelDetails rec={rec} profile={profile} label="Details" />
     </li>
   );
@@ -542,19 +498,9 @@ export function RecommendationResults({
   if (!top) return null;
 
   return (
-    <section
-      id="recommendations-section"
-      aria-labelledby="results-heading"
-      className="mt-10 w-full space-y-8 sm:mt-12"
-    >
-      <header className="border-b border-neutral-800 pb-4">
-        <h2 id="results-heading" className="text-lg font-semibold text-neutral-100 sm:text-xl">
-          Recommended for your machine
-        </h2>
-        <p className="mt-1 text-sm text-neutral-400">{describeProfile(profile)}</p>
-      </header>
-
+    <div className="w-full space-y-6">
       <TopPick
+        key={top.model.id}
         rec={top}
         alternatives={alternatives}
         profile={profile}
@@ -566,15 +512,10 @@ export function RecommendationResults({
 
       {alternatives.length > 0 && (
         <section aria-labelledby="alternatives-heading">
-          <div className="mb-3">
-            <h3 id="alternatives-heading" className="text-base font-semibold text-neutral-100">
-              Alternatives
-            </h3>
-            <p className="mt-0.5 text-sm text-neutral-400">
-              Other verified models that also fit this hardware, compared with the top pick.
-            </p>
-          </div>
-          <ul className="divide-y divide-neutral-800 rounded-lg border border-neutral-800">
+          <h3 id="alternatives-heading" className="mb-2.5 text-sm font-semibold text-neutral-200">
+            Also a good fit
+          </h3>
+          <ul className="divide-y divide-neutral-800 rounded-[14px] border border-neutral-800 bg-neutral-900/40">
             {alternatives.map((rec, i) => (
               <AlternativeRow
                 key={rec.model.id}
@@ -604,7 +545,7 @@ export function RecommendationResults({
           source verified.
         </p>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -622,7 +563,7 @@ export function RecommendationEmptyState({
   return (
     <section
       aria-labelledby="empty-heading"
-      className="mt-10 w-full rounded-lg border border-neutral-800 bg-neutral-900/60 p-5 sm:mt-12 sm:p-7"
+      className="w-full rounded-[14px] border border-neutral-800 bg-neutral-900/60 p-5 sm:p-7"
     >
       <h2 id="empty-heading" className="text-lg font-semibold text-neutral-100">
         No verified model fits this hardware
@@ -676,7 +617,7 @@ export function RecommendationError({
   onEditProfile: () => void;
 }) {
   return (
-    <div className="mt-6 w-full">
+    <div className="mb-4 w-full">
       <Callout variant="error" title="Could not load recommendations">
         <p>{message}</p>
         <p className="mt-1 text-xs text-neutral-400">

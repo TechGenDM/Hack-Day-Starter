@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { REGISTRY_METADATA, VERIFIED_MODEL_REGISTRY } from "@/lib/registry";
+import { REGISTRY_METADATA, VERIFIED_MODEL_REGISTRY, getEligibleLocalModels } from "@/lib/registry";
 import { recommendModels } from "@/lib/recommend";
 import type { HardwareProfile } from "@/lib/types";
-import { HardwareWorkbench } from "./components/HardwareWorkbench";
+import { Profiler } from "./components/profiler/Profiler";
 import {
   CpuIcon,
   HardDriveIcon,
@@ -52,49 +52,52 @@ const SIZING_TIERS: {
 
 export default function HomePage() {
   return (
-    <main className="flex-1 flex flex-col items-center px-4 py-8 sm:py-14 max-w-4xl mx-auto w-full">
-      {/* ---------------------------------------------------------------- */}
-      {/* Header with Catalog Verification Metadata */}
-      {/* ---------------------------------------------------------------- */}
-      <header className="text-center max-w-2xl mb-8 sm:mb-10">
-        <div className="inline-flex flex-wrap items-center justify-center gap-2 mb-4 px-3.5 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-xs text-neutral-300">
-          <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
-          <span>Catalog verified:</span>
-          <span className="font-semibold text-emerald-400">
-            {REGISTRY_METADATA.verifiedDisplayDate}
+    <main className="relative flex w-full flex-1 flex-col items-center">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(16,185,129,0.16),transparent_70%)]"
+      />
+      <header className="relative mx-auto max-w-3xl px-4 pt-8 pb-7 text-center sm:pt-16 sm:pb-12">
+        <a
+          href={REGISTRY_METADATA.sourceLibraryUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900/80 px-3.5 py-1.5 text-xs text-neutral-300 transition-colors hover:border-neutral-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+          {getEligibleLocalModels().length} models verified against the Ollama library
+          <span className="hidden text-neutral-600 sm:inline" aria-hidden="true">·</span>
+          <span className="hidden text-neutral-400 sm:inline">{REGISTRY_METADATA.verifiedDisplayDate.replace(/ \d{2}:\d{2} UTC$/, "")}</span>
+        </a>
+        <h1 className="mt-5 text-[32px] font-semibold leading-[1.08] tracking-tight text-neutral-50 sm:text-[52px]">
+          Find the best local AI model{" "}
+          <span className="bg-gradient-to-r from-emerald-300 to-emerald-500 bg-clip-text text-transparent sm:block">
+            for your machine
           </span>
-          <span className="text-neutral-600" aria-hidden="true">•</span>
-          <a
-            href={REGISTRY_METADATA.sourceLibraryUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-neutral-400 hover:text-neutral-200 underline decoration-neutral-600 underline-offset-2 transition-colors"
-          >
-            Official Ollama Library ↗
-          </a>
-        </div>
-
-        <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-neutral-100">
-          Hardware-Aware Local AI Recommender
         </h1>
-
-        <p className="mt-3 text-sm sm:text-base text-neutral-400 leading-relaxed max-w-xl mx-auto">
-          Match your machine’s RAM, GPU/VRAM, and OS against verified open-weight models.
-          Deterministic memory sizing and instant TypeScript starter generation for Ollama.
+        <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-neutral-400 sm:text-lg">
+          Matched to your memory and GPU, then a working Ollama starter project in a minute. No sign-up, nothing to install first.
         </p>
       </header>
 
-      {/* ---------------------------------------------------------------- */}
-      {/* Interactive Profiler & Starter Scaffolding Workbench */}
-      {/* ---------------------------------------------------------------- */}
-      <div className="w-full">
-        <HardwareWorkbench />
+      <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <Profiler />
       </div>
 
+      <div className="mx-auto w-full max-w-4xl px-4 pb-16 sm:px-6">
       {/* ---------------------------------------------------------------- */}
       {/* Server-Rendered Section 1: The Physics of Local LLM Sizing */}
       {/* ---------------------------------------------------------------- */}
-      <section className="mt-16 sm:mt-20 w-full border-t border-neutral-800 pt-12 space-y-6">
+      <details className="group mt-20 w-full border-t border-neutral-800 pt-10">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400">
+          <span>
+            <span className="block text-xs font-semibold uppercase tracking-wider text-emerald-400">Learn</span>
+            <span className="mt-1 block text-xl font-semibold text-neutral-100 sm:text-2xl">How local model sizing works</span>
+            <span className="mt-1 block text-sm text-neutral-400">Memory, GPU architectures, and where every number comes from.</span>
+          </span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-800 text-neutral-400 transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+        </summary>
+      <section className="mt-10 w-full space-y-6">
         <div className="space-y-2">
           <span className="text-xs uppercase tracking-wider text-emerald-400 font-bold">
             Hardware Engineering
@@ -159,7 +162,7 @@ export default function HomePage() {
       {/* ---------------------------------------------------------------- */}
       <section className="mt-14 w-full space-y-6">
         <div className="space-y-2">
-          <span className="text-xs uppercase tracking-wider text-sky-400 font-bold">
+          <span className="text-xs uppercase tracking-wider text-emerald-400 font-bold">
             Quick Reference
           </span>
           <h2 className="text-xl sm:text-2xl font-bold text-neutral-100">
@@ -204,7 +207,7 @@ export default function HomePage() {
       {/* ---------------------------------------------------------------- */}
       <section className="mt-14 w-full space-y-6">
         <div className="space-y-2">
-          <span className="text-xs uppercase tracking-wider text-purple-400 font-bold">
+          <span className="text-xs uppercase tracking-wider text-emerald-400 font-bold">
             Data Integrity
           </span>
           <h2 className="text-xl sm:text-2xl font-bold text-neutral-100">
@@ -247,6 +250,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      </details>
 
       {/* ---------------------------------------------------------------- */}
       {/* Server-Rendered Section 4: Deep Dive Technical Resources */}
@@ -319,6 +324,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      </div>
     </main>
   );
 }
