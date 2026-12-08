@@ -81,6 +81,7 @@ export function StarterWorkbench({
   const [generatedProject, setGeneratedProject] = useState<StarterProjectResult | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
   const [announcement, setAnnouncement] = useState<string>("");
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   function announce(msg: string) {
     setAnnouncement(msg);
@@ -125,6 +126,7 @@ export function StarterWorkbench({
   async function handleDownloadZip() {
     if (!generatedProject) return;
     setIsDownloading(true);
+    setDownloadError(null);
     announce("Packaging ZIP file for download…");
 
     try {
@@ -144,7 +146,7 @@ export function StarterWorkbench({
       announce(`Downloaded ${generatedProject.projectName}.zip`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      alert("Failed to build ZIP file: " + msg);
+      setDownloadError(`Could not build the ZIP file: ${msg}`);
       announce("Failed to package ZIP file");
     } finally {
       setIsDownloading(false);
@@ -182,7 +184,7 @@ export function StarterWorkbench({
 
         {/* Model Tag + Copy */}
         <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
-          <span className="text-neutral-400 shrink-0">Exact Ollama tag:</span>
+          <span className="text-neutral-400 shrink-0">Ollama tag:</span>
           <code className="font-mono text-emerald-400 font-semibold bg-neutral-950 px-2 py-1 rounded border border-neutral-800 self-start">
             {selectedModel.ollamaTag}
           </code>
@@ -360,6 +362,15 @@ export function StarterWorkbench({
             </button>
           </div>
 
+          {downloadError && (
+            <Callout variant="error" title="Download failed">
+              <p>{downloadError}</p>
+              <button type="button" onClick={handleDownloadZip} className={`${BTN_SECONDARY} mt-3 text-xs`}>
+                Try again
+              </button>
+            </Callout>
+          )}
+
           {/* Generated Files Listing */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between text-xs">
@@ -396,11 +407,11 @@ export function StarterWorkbench({
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[11px] font-bold">
                     1
                   </span>
-                  <span>Download the starter archive</span>
+                  <span>Unzip the starter</span>
                 </div>
                 <p className="text-neutral-400 pl-7">
-                  Click the <span className="text-neutral-200 font-medium">&ldquo;Download ZIP&rdquo;</span> button above and save{" "}
-                  <code className="text-neutral-200 font-mono">{generatedProject.projectName}.zip</code> to your computer.
+                  Open <code className="text-neutral-200 font-mono">{generatedProject.projectName}.zip</code> from
+                  your downloads folder and extract it. Missed the download? Use the Download ZIP button above.
                 </p>
               </li>
 
@@ -410,11 +421,11 @@ export function StarterWorkbench({
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800 text-[11px] font-bold">
                     2
                   </span>
-                  <span>Extract and open terminal inside folder</span>
+                  <span>Open a terminal in the project folder</span>
                 </div>
                 <div className="pl-7 space-y-1.5">
                   <p className="text-neutral-400">
-                    Extract the ZIP archive and change into the project directory:
+                    From the folder you extracted into, run:
                   </p>
                   <CopyableCommand
                     command={`cd ${generatedProject.projectName}`}
