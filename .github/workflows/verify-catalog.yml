@@ -1,9 +1,17 @@
 name: Verify model catalog
 
-# Re-checks every verified model against the official Ollama library once a day.
-# If everything matches, commits the new "Catalog verified" timestamp to main,
-# which triggers a normal Vercel production deploy. If anything is missing or
-# changed, the job fails (GitHub emails the repo owner) and the date is NOT bumped.
+# Runs once a day, in two independent parts:
+#
+# 1. Re-checks every verified model against the official Ollama library. If
+#    everything matches, the "Catalog verified" timestamp is bumped. If anything
+#    is missing or changed, the job fails (GitHub emails the repo owner) and the
+#    date is NOT bumped.
+# 2. Re-imports the full Ollama library for the "All Ollama models" tier
+#    (lib/ollama-library.json). This step can fail on its own without blocking
+#    the verified badge, and a failed import never overwrites the last good file.
+#
+# Whatever changed is committed in one commit (to main on the daily run), which triggers a normal
+# Vercel production deploy.
 
 on:
   schedule:
@@ -20,11 +28,13 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
+      # Scheduled runs use main. A manual run on another branch updates that
+      # branch instead, which is how a pull request can get fresh data.
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-node@v4
         with:
@@ -34,16 +44,36 @@ jobs:
       - run: npm ci
 
       - name: Check catalog against ollama.com
+        id: verify
+        continue-on-error: true
         run: npm run verify-catalog
 
-      - name: Commit new verification timestamp
+      - name: Import all Ollama library models
+        id: library
+        continue-on-error: true
+        run: npm run sync-library
+
+      - name: Commit changes
         run: |
-          if git diff --quiet -- lib/catalog-verification.json; then
+          git add lib/catalog-verification.json lib/ollama-library.json
+          if git diff --cached --quiet; then
             echo "No change to commit."
             exit 0
           fi
+          parts=()
+          git diff --cached --quiet -- lib/catalog-verification.json || parts+=("verified catalog")
+          git diff --cached --quiet -- lib/ollama-library.json || parts+=("Ollama library import")
+          msg="chore(catalog): $(IFS=,; echo "${parts[*]}" | sed 's/,/ + /g') $(date -u +%Y-%m-%d)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lib/catalog-verification.json
-          git commit -m "chore(catalog): verified against Ollama library $(date -u +%Y-%m-%d)"
-          git push origin HEAD:main
+          git commit -m "$msg"
+          git push origin "HEAD:${{ github.ref_name }}"
+
+      # Fail the run (and email the owner) if either part failed, after
+      # committing whatever part succeeded.
+      - name: Report failures
+        if: steps.verify.outcome == 'failure' || steps.library.outcome == 'failure'
+        run: |
+          [ "${{ steps.verify.outcome }}" = "failure" ] && echo "::error::Verified catalog check failed; the Catalog verified date was not updated."
+          [ "${{ steps.library.outcome }}" = "failure" ] && echo "::error::Ollama library import failed; the All Ollama models list kept its last good copy."
+          exit 1
