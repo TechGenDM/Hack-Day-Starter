@@ -68,3 +68,69 @@ html, body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Range slider (SizeSlider): emerald fill up to the thumb.           */
+/* ------------------------------------------------------------------ */
+.hds-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.hds-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #10b981 var(--fill, 0%), #27272a var(--fill, 0%));
+}
+.hds-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #10b981 var(--fill, 0%), #27272a var(--fill, 0%));
+}
+.hds-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -8px;
+  height: 22px;
+  width: 22px;
+  border-radius: 9999px;
+  background: #fafafa;
+  border: 3px solid #10b981;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 120ms ease;
+}
+.hds-range::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  background: #fafafa;
+  border: 3px solid #10b981;
+}
+.hds-range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.hds-range:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Results arriving / refreshing */
+@keyframes hds-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.hds-rise {
+  animation: hds-rise 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes hds-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.hds-grow {
+  transform-origin: left;
+  animation: hds-grow 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: width 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
