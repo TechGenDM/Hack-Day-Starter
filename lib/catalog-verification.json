@@ -1,5 +1,27 @@
 {
-  "lastVerifiedAt": "2026-10-04T13:00:00.000Z",
-  "observationSource": "regression-fixture",
-  "checkedTags": []
+  "lastVerifiedAt": "2026-12-08T13:41:20.484Z",
+  "observationSource": "live-network",
+  "checkedTags": [
+    "gemma4:e4b",
+    "gemma4:12b",
+    "qwen3.5:4b",
+    "qwen3.5:9b",
+    "qwen3.6:27b",
+    "qwen3.6:35b",
+    "qwen3.8:27b",
+    "qwen3:8b",
+    "gpt-oss:20b",
+    "phi4-mini",
+    "nemotron-3-nano:4b",
+    "qwen3-coder-next:latest",
+    "deepseek-r1:1.5b",
+    "gemma3:12b",
+    "llama2:7b",
+    "llama3.2:3b",
+    "llama3.1:8b",
+    "qwen2.5-coder:7b",
+    "mistral-nemo:12b",
+    "lfm2.5:8b",
+    "devstral-small-2:latest"
+  ]
 }
