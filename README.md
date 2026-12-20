@@ -1,6 +1,6 @@
 # 🚀 Hack Day Starter — Run Local AI Models on Any Laptop or PC
 
-[![Tests](https://img.shields.io/badge/tests-36%2F36%20passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-61%2F61%20passing-brightgreen.svg)](tests/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B%20(Native%20Fetch)-success.svg)](https://nodejs.org/)
 [![Ollama](https://img.shields.io/badge/Ollama-Local%20Inference-black.svg)](https://ollama.com)
@@ -225,6 +225,25 @@ Unlike static blog posts that become outdated within weeks, Hack Day Starter use
 | **Devstral Small 2** | Mistral | `devstral-small-2:latest` | 15 GB | 32K | ✅ | Source Verified |
 | **DeepSeek R1 1.5B** | DeepSeek | `deepseek-r1:1.5b` | 1.1 GB | 128K | ❌ | Source Verified |
 
+### Daily Catalog Check
+
+The [Verify model catalog](.github/workflows/verify-catalog.yml) GitHub Action runs once a day (`npm run verify-catalog`). It re-reads every verified model's tags page on the official Ollama library and compares the listed size, context window, image input and short display digest (the 12-character fingerprint, e.g. `ef5241626449`).
+
+| What changed on ollama.com | Result |
+| :--- | :--- |
+| Nothing | ✅ Pass. The "Catalog verified" date moves forward. |
+| **Only the fingerprint** | ✅ Pass, with a warning. The new digest is saved to [`lib/catalog-digests.json`](lib/catalog-digests.json) along with the previous digest and the date, and the bot commits it as a "fingerprint update". |
+| Size (more than 10%), context window or image input | ❌ Fail. The date is not moved and nothing is saved. The run names the model and the exact fields to edit in [`lib/sources/ollama.ts`](lib/sources/ollama.ts). |
+| Tag page missing or unreadable | ❌ Fail, with a link to the tags page to check whether the tag was renamed or removed. |
+
+**Why fingerprints are accepted automatically:** Ollama sometimes re-publishes a model under the same tag, which changes the fingerprint even when nothing users rely on has changed. The check treats the fingerprint as informational, so a re-published file with the same size, context window and image input no longer fails it. Every accepted change still shows up as a warning on the run, in the run summary and in the commit history.
+
+A few details:
+- A fingerprint change that comes with any failure above is reported but **never saved**, so it can't hide the real problem.
+- Editing a model's `displayDigest` by hand in `lib/sources/ollama.ts` always wins: the saved entry for that model is dropped on the next passing run.
+- The date file and the fingerprint file are written together (temp files, then rename): either both are updated or neither is.
+- `npm run verify-catalog -- --dry-run` runs the same check locally without writing anything.
+
 ---
 
 ## 🚦 Ollama & Model Readiness UX (Zero Stack Traces)
@@ -316,15 +335,40 @@ npm run dev
 
 ---
 
-## 🧪 Comprehensive Automated Test Suite (36/36 Passing)
+## 🧪 Comprehensive Automated Test Suite (61/61 Passing)
 
-The codebase includes an extensive automated test suite covering recommendation logic, live data syncing, generator determinism, AST security auditing, runtime readiness diagnostics, score transparency, and starter setup flow contracts:
+The codebase includes an extensive automated test suite covering recommendation logic, live data syncing, the Ollama library import, the daily catalog check, generator determinism, AST security auditing, runtime readiness diagnostics, score transparency, and starter setup flow contracts:
 
 ```bash
 npm test
 ```
 
 ```text
+✔ fixture and source agree: unchanged observation passes
+✔ digest-only change is a fingerprint change with correct from/to
+✔ an accepted digest matching the observation passes
+✔ an accepted digest from before a hand edit of the source no longer applies
+✔ context change alone fails with a fix naming the tag and contextTokens
+✔ size change beyond 10% alone fails as size
+✔ size change within 10% still passes
+✔ vision flip alone fails as vision
+✔ digest change alongside context change fails, reports the digest, and does not accept it
+✔ digest change alongside size change fails, reports the digest, and does not accept it
+✔ digest change alongside vision change fails, reports the digest, and does not accept it
+✔ digest change alongside context + size + vision change fails, reports the digest, and does not accept it
+✔ unreachable tag fails with a fix pointing at the tags page
+✔ a failing run returns no fingerprints to save, even if other entries changed digest
+✔ a passing run saves only fingerprint changes and drops stale entries
+✔ detectSourceDiscrepancies ignoreDigest drops only the digest line
+✔ writeFilesTogether replaces both files on success
+✔ writeFilesTogether leaves originals untouched and no temp files when a write fails
+✔ small parsers
+✔ parses the library listing
+✔ parses a tags page and keeps one variant per listed size
+✔ cloud-only models keep their cloud tag with no download size
+✔ a broken page yields nothing rather than bad data
+✔ snapshot serializes to valid JSON, one model per line
+✔ the committed library snapshot is sane and links verified picks
 ✔ R1: Both starter types ship the readiness module and use it in index.ts
 ✔ R2 (chat): Ollama unavailable → friendly message, download URL, no raw error
 ✔ R2 (agent): Ollama unavailable → friendly message, download URL, no raw error
@@ -362,9 +406,9 @@ npm test
 ✔ K: Starter API route enforces strict model safety and capability verification
 ✔ L: Starter Workbench setup flow prerequisites and command contract
 
-ℹ tests 36
+ℹ tests 61
 ℹ suites 0
-ℹ pass 36
+ℹ pass 61
 ℹ fail 0
 ```
 
@@ -409,6 +453,9 @@ The open-weight model is trained to recognize when a query requires a tool. It o
 │   ├── registry.ts                 # Curated Verified Model Registry
 │   ├── memory-calculator.ts        # Authoritative vs estimated memory heuristics
 │   ├── recommend.ts                # Deterministic recommendation scoring engine
+│   ├── catalog-check.ts            # Daily catalog check rules (fingerprint vs. real drift)
+│   ├── catalog-digests.json        # Fingerprints accepted by the daily check
+│   ├── catalog-verification.json   # Date of the last fully passing daily check
 │   ├── sources/
 │   │   └── ollama.ts               # Ollama library observation scraper & parser
 │   └── starter/
@@ -419,11 +466,14 @@ The open-weight model is trained to recognize when a query requires a tool. It o
 │           ├── agent.ts            # Autonomous Tool-Calling Agent template
 │           └── readiness.ts        # Ollama daemon & model readiness check template
 ├── scripts/
-│   └── sync-model-registry.ts      # Automated registry discovery & discrepancy checker
+│   ├── sync-model-registry.ts      # Automated registry discovery & discrepancy checker
+│   └── verify-catalog.ts           # Daily check against ollama.com (run by GitHub Actions)
 ├── tests/
 │   ├── recommend.test.ts           # Tests A–P: 16 recommendation, transparency & registry tests
 │   ├── starter.test.ts             # Tests A–L: 12 starter generation, security & setup flow tests
-│   └── readiness.test.ts           # Tests R1–R6: 8 readiness & runtime integration tests
+│   ├── readiness.test.ts           # Tests R1–R6: 8 readiness & runtime integration tests
+│   ├── ollama-library.test.ts      # 7 Ollama library import & snapshot tests
+│   └── catalog-check.test.ts       # 18 daily catalog check tests (fingerprint rule, safe writes)
 ├── package.json
 ├── LICENSE                         # MIT License
 └── README.md
