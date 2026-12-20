@@ -22,13 +22,7 @@
  * 6. capabilities: unverified capabilities are stored as null rather than guessed false.
  */
 
-import {
-  ModelEntry,
-  ModelCapabilities,
-  RawOllamaObservation,
-  SourceObservationType,
-  VerificationStatus,
-} from "../types";
+import { ModelEntry, RawOllamaObservation, SourceObservationType } from "../types";
 
 /**
  * Parses raw text size (e.g. "6.6GB", "7.7GB", "900MB", "23GB - 24GB") to approximate GB.
