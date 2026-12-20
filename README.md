@@ -442,22 +442,51 @@ The open-weight model is trained to recognize when a query requires a tool. It o
 ## 📁 Repository Structure
 
 ```text
+├── .github/workflows/
+│   └── verify-catalog.yml          # Daily catalog check + Ollama library import, commits results
 ├── app/
+│   ├── page.tsx                    # Home: hardware Profiler, recommendations & starter download
+│   ├── layout.tsx                  # Root layout, SEO metadata & theme bootstrapping
+│   ├── globals.css                 # Light/dark theme & UI layout styling
+│   ├── model-registry/
+│   │   ├── page.tsx                # Verified Model Registry + "All Ollama models" tier
+│   │   ├── RegistryExplorer.tsx    # Verified model filters, details & deep links
+│   │   ├── LibraryList.tsx         # Searchable list of every Ollama library model
+│   │   └── library-rows.ts         # Trims the library snapshot to a small client payload
+│   ├── how-it-works/page.tsx       # How recommendations and starters are produced
+│   ├── ollama-hardware-guide/page.tsx  # Guide: sizing hardware for local models
+│   ├── ollama-tool-calling/page.tsx    # Guide: building local tool-calling agents
 │   ├── api/recommend/route.ts      # Hardware scoring & model recommendation API
 │   ├── api/starter/route.ts        # Starter generation & model safety gating API
-│   ├── globals.css                 # Dark theme & UI layout styling
-│   ├── layout.tsx                  # Root layout & SEO metadata
-│   └── page.tsx                    # Hardware profiler, model picker & ZIP downloader
+│   ├── components/
+│   │   ├── profiler/               # Profiler UI: inputs, hardware detection, memory meter, URL state
+│   │   ├── article/                # Shared layout, reading progress & navigation for the guides
+│   │   ├── ui/                     # Buttons, cards, inputs & other UI primitives
+│   │   ├── StarterWorkbench.tsx    # Chat/Agent starter picker, file preview & ZIP download
+│   │   ├── RecommendationResults.tsx  # Presentational list of ranked recommendations
+│   │   ├── CodePreview.tsx         # Dependency-free syntax highlighter for starter files
+│   │   ├── CommandPalette.tsx      # Cmd/Ctrl+K search across pages, models & actions
+│   │   ├── SiteHeader.tsx          # Navigation header & mobile menu
+│   │   └── ThemeToggle.tsx, theme.ts, theme-script.ts  # Light/dark theme without flashes
+│   ├── opengraph-image.tsx         # Generated social preview image
+│   ├── robots.ts, sitemap.ts       # Crawler configuration
+│   └── not-found.tsx               # 404 page
 ├── lib/
 │   ├── types.ts                    # Core TypeScript interfaces & registry schemas
-│   ├── registry.ts                 # Curated Verified Model Registry
+│   ├── registry.ts                 # Verified Model Registry & "Catalog verified" date
+│   ├── registry-validator.ts       # Registry validation & source audit
+│   ├── models.ts                   # Backwards-compatible alias of the registry
 │   ├── memory-calculator.ts        # Authoritative vs estimated memory heuristics
 │   ├── recommend.ts                # Deterministic recommendation scoring engine
+│   ├── recommendation-insights.ts  # Read-only helpers that explain scores in the UI
+│   ├── site-config.ts              # Canonical URLs & site metadata
 │   ├── catalog-check.ts            # Daily catalog check rules (fingerprint vs. real drift)
 │   ├── catalog-digests.json        # Fingerprints accepted by the daily check
 │   ├── catalog-verification.json   # Date of the last fully passing daily check
+│   ├── ollama-library.json         # Snapshot of every Ollama library model (synced daily)
 │   ├── sources/
-│   │   └── ollama.ts               # Ollama library observation scraper & parser
+│   │   ├── ollama.ts               # Curated model definitions, tags-page parser & discrepancy detector
+│   │   └── ollama-library.ts       # Parser for the full Ollama library listing & tags pages
 │   └── starter/
 │       ├── types.ts                # Starter project types
 │       ├── generate.ts             # In-memory deterministic project generator
@@ -466,14 +495,19 @@ The open-weight model is trained to recognize when a query requires a tool. It o
 │           ├── agent.ts            # Autonomous Tool-Calling Agent template
 │           └── readiness.ts        # Ollama daemon & model readiness check template
 ├── scripts/
-│   ├── sync-model-registry.ts      # Automated registry discovery & discrepancy checker
-│   └── verify-catalog.ts           # Daily check against ollama.com (run by GitHub Actions)
+│   ├── verify-catalog.ts           # Daily check against ollama.com (run by GitHub Actions)
+│   ├── sync-ollama-library.ts      # Daily import of the full Ollama library
+│   └── sync-model-registry.ts      # Manual registry discovery & discrepancy audit
 ├── tests/
 │   ├── recommend.test.ts           # Tests A–P: 16 recommendation, transparency & registry tests
 │   ├── starter.test.ts             # Tests A–L: 12 starter generation, security & setup flow tests
 │   ├── readiness.test.ts           # Tests R1–R6: 8 readiness & runtime integration tests
 │   ├── ollama-library.test.ts      # 7 Ollama library import & snapshot tests
-│   └── catalog-check.test.ts       # 18 daily catalog check tests (fingerprint rule, safe writes)
+│   ├── catalog-check.test.ts       # 18 daily catalog check tests (fingerprint rule, safe writes)
+│   └── fixtures/                   # Saved ollama.com pages for offline parser tests
+├── public/                         # Static assets
+├── AGENTS.md, CLAUDE.md            # Instructions for coding agents
+├── next.config.ts, tsconfig.json, eslint.config.mjs, postcss.config.mjs
 ├── package.json
 ├── LICENSE                         # MIT License
 └── README.md
