@@ -180,7 +180,12 @@ export interface ModelEntry {
   /** Exact Ollama library tag used for `ollama pull <tag>` */
   ollamaTag: string;
 
-  /** Short display digest shown on Ollama webpage (e.g. "009acb0d7fe1") */
+  /**
+   * Short display digest shown on Ollama webpage (e.g. "009acb0d7fe1").
+   * The daily catalog check treats this as informational: if only the digest
+   * changes, it records the new value in lib/catalog-digests.json (with a
+   * warning) instead of failing. See scripts/verify-catalog.ts.
+   */
   displayDigest: string | null;
 
   /** Full sha256:<64 hex> manifest digest (nullable! null unless retrieved from actual manifest) */

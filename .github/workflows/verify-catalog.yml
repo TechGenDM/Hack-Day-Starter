@@ -3,9 +3,12 @@ name: Verify model catalog
 # Runs once a day, in two independent parts:
 #
 # 1. Re-checks every verified model against the official Ollama library. If
-#    everything matches, the "Catalog verified" timestamp is bumped. If anything
-#    is missing or changed, the job fails (GitHub emails the repo owner) and the
-#    date is NOT bumped.
+#    everything matches, the "Catalog verified" timestamp is bumped. If only a
+#    model's short display digest (fingerprint) changed, the new digest is
+#    accepted into lib/catalog-digests.json, flagged as a warning, and the run
+#    still passes. If size, context window or image input changed, or a tag is
+#    missing, the job fails (GitHub emails the repo owner with the model and the
+#    fix), the date is NOT bumped and no fingerprint is saved.
 # 2. Re-imports the full Ollama library for the "All Ollama models" tier
 #    (lib/ollama-library.json). This step can fail on its own without blocking
 #    the verified badge, and a failed import never overwrites the last good file.
@@ -55,13 +58,14 @@ jobs:
 
       - name: Commit changes
         run: |
-          git add lib/catalog-verification.json lib/ollama-library.json
+          git add lib/catalog-verification.json lib/catalog-digests.json lib/ollama-library.json
           if git diff --cached --quiet; then
             echo "No change to commit."
             exit 0
           fi
           parts=()
           git diff --cached --quiet -- lib/catalog-verification.json || parts+=("verified catalog")
+          git diff --cached --quiet -- lib/catalog-digests.json || parts+=("fingerprint update")
           git diff --cached --quiet -- lib/ollama-library.json || parts+=("Ollama library import")
           msg="chore(catalog): $(IFS=,; echo "${parts[*]}" | sed 's/,/ + /g') $(date -u +%Y-%m-%d)"
           git config user.name "github-actions[bot]"

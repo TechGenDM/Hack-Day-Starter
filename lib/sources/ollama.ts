@@ -252,7 +252,7 @@ export const REGRESSION_SOURCE_SNAPSHOT: Record<string, RawOllamaObservation> = 
   },
   "qwen3.8:27b": {
     ollamaTag: "qwen3.8:27b",
-    displayDigest: "e118e4d12a70",
+    displayDigest: "ef5241626449",
     fullManifestDigest: null,
     sourceDisplaySize: "18GB",
     normalizedApproxSizeGb: 18.0,
@@ -507,21 +507,29 @@ export const REGRESSION_SOURCE_SNAPSHOT: Record<string, RawOllamaObservation> = 
   },
 };
 
+export type DiscrepancyField = "context" | "size" | "vision" | "digest";
+
+export interface FieldDiscrepancy {
+  field: DiscrepancyField;
+  message: string;
+}
+
 /**
- * Discrepancy detector: compares a curated ModelEntry against raw source observations.
- * Returns a list of discrepancies. If empty, the record is verified.
+ * Structured discrepancy detector: compares a curated ModelEntry against a raw
+ * source observation and tags each difference with the field it concerns.
  */
-export function detectSourceDiscrepancies(
+export function detectFieldDiscrepancies(
   model: ModelEntry,
   obs: RawOllamaObservation
-): string[] {
-  const discrepancies: string[] = [];
+): FieldDiscrepancy[] {
+  const discrepancies: FieldDiscrepancy[] = [];
 
   // 1. Context window check
   if (model.contextTokens !== obs.contextTokens) {
-    discrepancies.push(
-      `Context window discrepancy: curated ${model.contextTokens} tokens vs observed ${obs.contextTokens} tokens (${obs.displayContext})`
-    );
+    discrepancies.push({
+      field: "context",
+      message: `Context window discrepancy: curated ${model.contextTokens} tokens vs observed ${obs.contextTokens} tokens (${obs.displayContext})`,
+    });
   }
 
   // 2. Listed size check: compare normalized approx GB (tolerance within 10%)
@@ -529,27 +537,45 @@ export function detectSourceDiscrepancies(
     Math.abs(model.normalizedApproxSizeGb - obs.normalizedApproxSizeGb) /
     obs.normalizedApproxSizeGb;
   if (sizeDiffRatio > 0.10) {
-    discrepancies.push(
-      `Ollama listed size discrepancy: curated ~${model.normalizedApproxSizeGb} GB ("${model.sourceDisplaySize}") vs observed ~${obs.normalizedApproxSizeGb} GB ("${obs.sourceDisplaySize}")`
-    );
+    discrepancies.push({
+      field: "size",
+      message: `Ollama listed size discrepancy: curated ~${model.normalizedApproxSizeGb} GB ("${model.sourceDisplaySize}") vs observed ~${obs.normalizedApproxSizeGb} GB ("${obs.sourceDisplaySize}")`,
+    });
   }
 
   // 3. Vision modality check
   const obsHasVision = obs.inputs.includes("Image");
   if (model.capabilities.vision !== null && model.capabilities.vision !== obsHasVision) {
-    discrepancies.push(
-      `Vision capability discrepancy: curated vision=${model.capabilities.vision} vs observed inputs=[${obs.inputs.join(", ")}]`
-    );
+    discrepancies.push({
+      field: "vision",
+      message: `Vision capability discrepancy: curated vision=${model.capabilities.vision} vs observed inputs=[${obs.inputs.join(", ")}]`,
+    });
   }
 
   // 4. Display digest check (short 12-char digest)
   if (model.displayDigest && obs.displayDigest && model.displayDigest !== obs.displayDigest) {
-    discrepancies.push(
-      `Display digest discrepancy: curated ${model.displayDigest} vs observed ${obs.displayDigest}`
-    );
+    discrepancies.push({
+      field: "digest",
+      message: `Display digest discrepancy: curated ${model.displayDigest} vs observed ${obs.displayDigest}`,
+    });
   }
 
   return discrepancies;
+}
+
+/**
+ * Discrepancy detector: compares a curated ModelEntry against raw source observations.
+ * Returns a list of discrepancies. If empty, the record is verified.
+ * Pass `ignoreDigest` to skip the short display digest comparison.
+ */
+export function detectSourceDiscrepancies(
+  model: ModelEntry,
+  obs: RawOllamaObservation,
+  options: { ignoreDigest?: boolean } = {}
+): string[] {
+  return detectFieldDiscrepancies(model, obs)
+    .filter((d) => !(options.ignoreDigest && d.field === "digest"))
+    .map((d) => d.message);
 }
 
 // ---------------------------------------------------------------------------
@@ -855,7 +881,7 @@ export const CURATED_MODEL_DEFINITIONS: ModelEntry[] = [
     displayName: "Qwen 3.8 27B",
     provider: "Alibaba Qwen",
     ollamaTag: "qwen3.8:27b",
-    displayDigest: "e118e4d12a70",
+    displayDigest: "ef5241626449",
     fullManifestDigest: null,
     ollamaUrl: "https://ollama.com/library/qwen3.8",
     sourceUrl: "https://github.com/QwenLM/Qwen3.8",

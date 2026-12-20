@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test tests/recommend.test.ts tests/starter.test.ts tests/readiness.test.ts tests/ollama-library.test.ts",
+    "test": "tsx --test tests/recommend.test.ts tests/starter.test.ts tests/readiness.test.ts tests/ollama-library.test.ts tests/catalog-check.test.ts",
     "sync-registry": "tsx scripts/sync-model-registry.ts",
     "verify-catalog": "tsx scripts/verify-catalog.ts",
     "sync-library": "tsx scripts/sync-ollama-library.ts"
